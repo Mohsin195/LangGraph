@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16
+    container_name: analyst_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin_local
+      POSTGRES_DB: shop
+    ports:
+      - "5433:5432"   # 5433 on your machine, so it won't clash with another Postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
