@@ -3,7 +3,7 @@
 A multi-agent system, built with LangGraph and LangChain, that investigates business
 questions across a SQL database and company documents.
 
-**Status:** Day 2 of 7. The self-correcting SQL agent is ready.
+**Status:** Day 3 of 7. The self-correcting SQL agent and the RAG agent are ready.
 
 ## Setup
 
@@ -21,6 +21,8 @@ python db/seed.py                # create and fill the database
 python db/verify.py              # check the data
 python -m pytest -q              # run the tests (no OpenAI key needed)
 python app/day2_sql_agent.py     # run the SQL agent
+python app/doc_tools.py          # build the document index and measure search
+python app/day3_rag_agent.py     # run the RAG agent
 ```
 
 ## Self-correcting SQL agent
@@ -48,6 +50,24 @@ python app/day2_sql_agent.py --demo-error
 1. The query is parsed, and only a single `SELECT` on known tables is allowed.
 2. It runs with a read-only database login, in a read-only transaction.
 3. It is cancelled after 5 seconds, and at most 50 rows go back to the LLM.
+
+## RAG agent
+
+```mermaid
+graph LR
+    retrieve --> grade
+    grade -- relevant --> answer --> check_sources
+    grade -- nothing relevant --> rewrite --> retrieve
+    grade -- still nothing --> not_found
+    check_sources -- no valid source --> not_found
+```
+
+It matches small chunks of the documents in `docs/`, reads the whole documents they came from,
+keeps only the relevant passages, and answers with sources. If the search finds nothing useful, it rewrites the query once. Plain code then
+removes any source the model was not given, and an answer without a valid source is rejected.
+
+The documents are synthetic. They include an outdated policy and unverified opinions, to test
+whether the agent can tell them from confirmed facts.
 
 ## Data
 
