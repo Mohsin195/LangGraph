@@ -40,6 +40,12 @@ def load_chunks() -> list[Document]:
     return chunks
 
 
+def list_documents() -> str:
+    """Titles only, so the planner knows what exists without reading everything."""
+    info = {c.metadata["document"]: c.metadata for c in load_chunks()}
+    return "\n".join(f"- {d['title']} ({d['type']}, {d['date']})" for d in info.values())
+
+
 @lru_cache
 def get_store() -> Chroma:
     model = os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
@@ -60,11 +66,17 @@ def search(store: Chroma, query: str) -> list[dict]:
     A small chunk is easy to match but can miss the full story: "Customs held the shipment"
     never says "out of stock", so a question about stock may only find the chunk beside it.
     Our documents are short, so returning them whole is cheap.
+
+    A document named by its title in the query is always included. Otherwise a query that names
+    several documents can fill all its matches with chunks from only one or two of them.
     """
     matches = store.similarity_search(query, k=TOP_K)
     if not matches:
         raise RuntimeError("The document index is empty. Run: python app/doc_tools.py")
     documents = list(dict.fromkeys(doc.metadata["document"] for doc in matches))  # best first
+    named = [chunk.metadata["document"] for chunk in load_chunks()
+             if chunk.metadata["title"].lower() in query.lower()]
+    documents = list(dict.fromkeys(documents + named))
     found = store.get(where={"document": {"$in": documents}})
     passages = [{"source": source, "text": text}
                 for source, text in zip(found["ids"], found["documents"])]

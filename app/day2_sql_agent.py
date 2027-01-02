@@ -60,6 +60,8 @@ def build_graph(llm=None, demo_error=False):
 
     # ---------- nodes ----------
     def router(state: State) -> State:
+        if state.get("route"):  # the planner already decided (Day 4), so skip the LLM call
+            return {"route": state["route"]}
         result = llm.with_structured_output(Route).invoke(
             "You route questions for an online shop's business analyst.\n"
             f"Question: {state['question']}")

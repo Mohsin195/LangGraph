@@ -17,6 +17,8 @@ TIMEOUT_MS = 5000    # a query is cancelled after 5 seconds
 # Facts the LLM cannot guess from table and column names alone
 BUSINESS_NOTES = """\
 - Revenue = SUM(quantity * unit_price * (1 - discount)), using order_items.unit_price.
+  This is the only definition of revenue or sales, also when a question says "net revenue".
+  Never subtract returns from it. If a question asks about returns, show them separately.
 - order_items.discount is a fraction: 0.10 means 10% off.
 - An order is late when delivered_date > promised_date."""
 

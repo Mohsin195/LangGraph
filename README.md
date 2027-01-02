@@ -3,7 +3,7 @@
 A multi-agent system, built with LangGraph and LangChain, that investigates business
 questions across a SQL database and company documents.
 
-**Status:** Day 3 of 7. The self-correcting SQL agent and the RAG agent are ready.
+**Status:** Day 4 of 7. A planner now runs the SQL agent and the RAG agent together.
 
 ## Setup
 
@@ -23,7 +23,22 @@ python -m pytest -q              # run the tests (no OpenAI key needed)
 python app/day2_sql_agent.py     # run the SQL agent
 python app/doc_tools.py          # build the document index and measure search
 python app/day3_rag_agent.py     # run the RAG agent
+python app/day4_analyst.py       # run the full investigation
 ```
+
+## Planner
+
+```mermaid
+graph LR
+    planner -- data steps --> sql_agent --> planner
+    planner -- document steps --> docs_agent --> planner
+    planner -- no more steps --> combine
+    planner -- unrelated question --> decline
+```
+
+The planner splits a question into steps and runs them in parallel, one agent per step. It then
+reads the findings and can plan one follow-up round. The final report gives a verdict for each
+possible cause, and code removes any claim that does not point to a real, successful finding.
 
 ## Self-correcting SQL agent
 

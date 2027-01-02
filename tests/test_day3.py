@@ -132,3 +132,13 @@ def test_not_confirmed_is_kept_as_an_answer(store):
     llm = FakeLLM([grade(source)], [reply(source, text="Not confirmed.")])
     state = build_graph(llm, store).invoke({"question": "Did late deliveries cause the sales drop?"})
     assert state["found"] and state["answer"] == "Not confirmed." and state["sources"] == [source]
+
+
+def test_document_named_in_the_question_is_always_returned(store, monkeypatch):
+    """From a real run: the budget memo was named, but other documents filled the results."""
+    monkeypatch.setattr(doc_tools, "TOP_K", 1)
+    found = [p["source"] for p in doc_tools.search(
+        store, "Late deliveries in the North and the new carrier: check Logistics report, March "
+               "2026 and Paid Social budget change for March 2026 (2026-02-24)")]
+    assert "logistics_report_march_2026#2" in found
+    assert "marketing_budget_memo_feb_2026#2" in found
